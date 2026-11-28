@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.arkanredaarkan88_collab.twa",
+        "sha256_cert_fingerprints": ["CF:12:EE:B4:43:F3:3D:89:42:9B:30:87:62:D7:60:8E:AC:A3:14:F3:4E:E5:93:B3:48:81:DB:3A:FE:B6:7E:AA"]
+      }
+    }]
