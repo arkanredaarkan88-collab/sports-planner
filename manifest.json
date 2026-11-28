@@ -1,0 +1,104 @@
+{
+  "id": "./index.html",
+  "name": "Weekly Sports Planner",
+  "short_name": "Sports Planner",
+  "description": "Perencana aktivitas olahraga mingguan 100% offline dengan sinkronisasi kalender HP dan pintasan layar utama.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F6F8",
+  "theme_color": "#0D7377",
+  "categories": [
+    "sports",
+    "fitness",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Jadwal Hari Ini",
+      "short_name": "Hari Ini",
+      "description": "Lihat jadwal olahraga khusus hari ini",
+      "url": "./index.html?view=today",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Tambah Jadwal Baru",
+      "short_name": "+ Jadwal",
+      "description": "Langsung tambah aktivitas olahraga baru",
+      "url": "./index.html?action=add",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ekspor Kalender HP",
+      "short_name": "Ekspor .ics",
+      "description": "Unduh file kalender mingguan (.ics) offline",
+      "url": "./index.html?action=export",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "Jadwal Olahraga Hari Ini",
+      "short_name": "Sports Today",
+      "description": "Widget ringkasan latihan olahraga hari ini.",
+      "tag": "sports-today-widget",
+      "template": "sports-today-template",
+      "ms_ac_template": "./widget-today.json",
+      "data": "./widget-today.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "./icons/icon-512.png",
+          "sizes": "512x512",
+          "label": "Widget Jadwal Olahraga Hari Ini"
+        }
+      ],
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

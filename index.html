@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0D7377" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sports Planner" />
+  <meta name="description" content="Weekly Sports Planner - Perencana aktivitas olahraga mingguan 100% offline dengan sinkronisasi kalender HP." />
+  <title>Weekly Sports Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --primary: #0D7377;
+      --primary-dark: #095457;
+      --primary-light: #E6F4F4;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-border: #F59E0B;
+      --amber-badge: #FEF3C7;
+      --green: #15803D;
+      --green-bg: #F0FDF4;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --bg: #F3F6F8;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFC;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 96px;
+      min-height: 100vh;
+    }
+
+    /* App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #FFFFFF;
+      padding: 15px 16px 14px;
+      box-shadow: 0 2px 10px rgba(13, 115, 119, 0.25);
+    }
+
+    .app-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title-group h1 {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .offline-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn-light:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Stats Strip */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .stat-pill .stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .stat-pill .stat-lbl {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+    }
+
+    /* Today Live Widget Card */
+    .today-widget-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);
+      border: 1px solid #99F6E4;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .widget-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .widget-install-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #99F6E4;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .widget-install-btn:active {
+      background: #CCFBF1;
+    }
+
+    .widget-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-top: 7px;
+    }
+
+    .widget-check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #94A3B8;
+      background: #FFFFFF;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .widget-check-btn.done {
+      background: #16A34A;
+      border-color: #16A34A;
+    }
+
+    .widget-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .widget-item-title.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .widget-item-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Day Filter Chips */
+    .day-filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .day-filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Day Section */
+    .day-section {
+      margin-bottom: 18px;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .day-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-badge {
+      background: #E2E8F0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .day-badge.today {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .today-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn-add-day {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-add-day:active {
+      background: var(--primary-light);
+    }
+
+    .empty-day-card {
+      background: var(--surface-muted);
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Activity Card */
+    .activity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .activity-card.optional {
+      background: var(--amber-bg);
+      border-color: #FCD34D;
+      border-left: 4px solid var(--amber-border);
+    }
+
+    .activity-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .activity-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .activity-card.optional .activity-icon {
+      background: var(--amber-badge);
+      color: var(--amber);
+    }
+
+    .activity-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .activity-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .activity-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .optional-badge {
+      background: var(--amber-badge);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .action-icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .action-icon-btn:active {
+      background: #E2E8F0;
+    }
+
+    .action-icon-btn.delete {
+      color: var(--danger);
+    }
+
+    .action-icon-btn.delete:active {
+      background: var(--danger-bg);
+    }
+
+    .card-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0 9px;
+      opacity: 0.7;
+    }
+
+    .calendar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sync-status.synced {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .btn-cal-sync {
+      border: 1px solid var(--primary);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-cal-sync.synced {
+      border-color: #16A34A;
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .btn-cal-sync:active {
+      opacity: 0.85;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 25;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(13, 115, 119, 0.38);
+      cursor: pointer;
+    }
+
+    .fab:active {
+      transform: scale(0.97);
+      background: var(--primary-dark);
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px 24px;
+      box-shadow: var(--shadow-md);
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 18px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.15);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error-text.visible {
+      display: block;
+    }
+
+    /* Switch Row */
+    .switch-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .switch-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .switch-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch input:checked + .slider {
+      background-color: var(--amber-border);
+    }
+
+    .toggle-switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: #E2E8F0;
+      color: #334155;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* Calendar & Tool Option Buttons */
+    .cal-option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cal-option-btn:active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .cal-option-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cal-option-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cal-option-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .guide-step {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .guide-step strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Toast Snackbar */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 92vw;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-bar">
+    <div class="app-bar-top">
+      <div class="app-title-group">
+        <h1>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Weekly Sports Planner
+        </h1>
+        <div class="app-subtitle">
+          <span id="week-range-label">Minggu Ini</span>
+          <span class="offline-pill">100% Offline</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn-light" id="btn-install-shortcut" title="Pasang ke Layar Utama / Widget">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button class="icon-btn-light" id="btn-export-week" title="Ekspor Semua ke Kalender HP (.ics)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+        <button class="icon-btn-light" id="btn-menu-tools" title="Pengaturan & Backup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <span class="stat-val" id="stat-total">0</span>
+        <span class="stat-lbl">Total Jadwal</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-val" id="stat-mandatory">0</span>
+        <span class="stat-lbl">Jadwal Utama</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-val" id="stat-synced">0</span>
+        <span class="stat-lbl">Di Kalender HP</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Widget Ringkasan Hari Ini -->
+    <section class="today-widget-card" id="today-widget-box">
+      <div class="widget-top">
+        <span class="widget-badge" id="widget-today-label">Hari Ini</span>
+        <button class="widget-install-btn" id="btn-widget-homescreen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          Layar Utama / Widget
+        </button>
+      </div>
+      <div id="widget-today-items"></div>
+    </section>
+
+    <div class="day-filter-scroll" id="day-filter-bar"></div>
+    <div id="schedule-list"></div>
+  </main>
+
+  <!-- Floating Action Button -->
+  <button class="fab" id="fab-add">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Tambah Jadwal
+  </button>
+
+  <!-- Modal Tambah / Edit Aktivitas -->
+  <div class="modal-backdrop" id="modal-form">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Tambah Aktivitas</h2>
+        <button class="action-icon-btn" id="btn-close-form" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="activity-form" novalidate>
+        <input type="hidden" id="field-id" />
+
+        <div class="form-group">
+          <label class="form-label" for="field-day">Hari</label>
+          <select class="form-control" id="field-day">
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="field-title">Judul Aktivitas</label>
+          <input type="text" class="form-control" id="field-title" placeholder="Contoh: Lari 5 KM atau Game Sepak Bola" required />
+          <div class="error-text" id="err-title">Judul aktivitas tidak boleh kosong.</div>
+        </div>
+
+        <div class="form-group">
+          <div class="time-grid">
+            <div>
+              <label class="form-label" for="field-start">Jam Mulai</label>
+              <input type="time" class="form-control" id="field-start" value="16:00" required />
+            </div>
+            <div>
+              <label class="form-label" for="field-end">Jam Selesai</label>
+              <input type="time" class="form-control" id="field-end" value="17:30" required />
+            </div>
+          </div>
+          <div class="error-text" id="err-time">Jam selesai harus lebih besar dari jam mulai.</div>
+        </div>
+
+        <label class="switch-card" for="field-optional">
+          <div>
+            <div class="switch-title">Aktivitas Opsional</div>
+            <div class="switch-desc">Tandai jika jadwal ini bersifat fleksibel / tidak wajib.</div>
+          </div>
+          <span class="toggle-switch">
+            <input type="checkbox" id="field-optional" />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-form">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-form">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div class="modal-backdrop" id="modal-delete">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Hapus Jadwal</h2>
+      </div>
+      <p id="delete-confirm-text" style="font-size:14px; color:#334155; margin-bottom:18px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-delete">Batal</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sinkronisasi Kalender HP -->
+  <div class="modal-backdrop" id="modal-calendar">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="cal-modal-title">Sinkron ke Kalender HP</h2>
+        <button class="action-icon-btn" id="btn-close-cal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="cal-modal-desc" style="font-size:13px; color:#475569; margin-bottom:14px;"></p>
+
+      <button class="cal-option-btn" id="opt-ics-download">
+        <div class="cal-option-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="cal-option-title" id="opt-ics-title">Simpan / Perbarui File Kalender (.ics) — Offline</div>
+          <div class="cal-option-sub">Buka file yang terunduh untuk memasukkan atau memperbarui jadwal di Kalender bawaan HP tanpa internet.</div>
+        </div>
+      </button>
+
+      <button class="cal-option-btn" id="opt-gcal-link">
+        <div class="cal-option-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="cal-option-title">Buka Langsung di Google Calendar</div>
+          <div class="cal-option-sub">Membuka formulir event Google Calendar dengan judul &amp; jam terisi otomatis.</div>
+        </div>
+      </button>
+
+      <button class="cal-option-btn" id="opt-reset-sync" style="display:none;">
+        <div class="cal-option-icon" style="background:#FEE2E2; color:#DC2626;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </div>
+        <div>
+          <div class="cal-option-title" style="color:#DC2626;">Reset Status Sinkronisasi</div>
+          <div class="cal-option-sub">Gunakan jika event ini sudah kamu hapus manual dari aplikasi Kalender HP.</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Tambah ke Layar Utama & Widget Pintasan -->
+  <div class="modal-backdrop" id="modal-homescreen">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Layar Utama &amp; Widget Pintasan</h2>
+        <button class="action-icon-btn" id="btn-close-homescreen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <button class="btn btn-primary" id="btn-native-pwa-install" style="width:100%; margin-bottom:14px; display:none;">
+        Pasang ke Layar Utama Sekarang
+      </button>
+
+      <div class="guide-step">
+        <strong>1. Pasang Ikon Aplikasi ke Layar Utama (Offline)</strong>
+        Buka folder hasil ekstrak ZIP ini lewat GitHub Pages (HTTPS), lalu ketuk menu titik tiga (<strong>&#8942;</strong>) di kanan atas Chrome &rarr; pilih <strong>Tambahkan ke layar utama</strong> &rarr; <strong>Instal</strong>.
+      </div>
+
+      <div class="guide-step">
+        <strong>2. Cara Tarik Widget Pintasan ke Layar Utama HP</strong>
+        Setelah ikon <strong>Sports Planner</strong> terpasang di layar utama HP, <strong>tekan &amp; tahan ikon aplikasi</strong> tersebut hingga muncul menu pintasan (<em>Jadwal Hari Ini</em>, <em>+ Jadwal</em>, <em>Ekspor .ics</em>), lalu seret pintasan yang diinginkan langsung ke layar utama!
+      </div>
+
+      <div class="guide-step">
+        <strong>3. Widget Kalender HP</strong>
+        Gunakan tombol <strong>Ekspor Mingguan</strong> di pojok kanan atas untuk menyimpan jadwal ke Kalender HP, lalu pasang <strong>Widget Kalender</strong> bawaan HP di layar utama agar jadwal latihanmu selalu tampil otomatis.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan & Backup -->
+  <div class="modal-backdrop" id="modal-tools">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Pengaturan &amp; Data Lokal</h2>
+        <button class="action-icon-btn" id="btn-close-tools">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <button class="cal-option-btn" id="tool-backup-json">
+        <div class="cal-option-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        </div>
+        <div>
+          <div class="cal-option-title">Cadangkan Jadwal (Backup JSON)</div>
+          <div class="cal-option-sub">Simpan salinan seluruh jadwal ke file di HP.</div>
+        </div>
+      </button>
+
+      <button class="cal-option-btn" id="tool-restore-json">
+        <div class="cal-option-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div>
+          <div class="cal-option-title">Pulihkan Jadwal (Restore JSON)</div>
+          <div class="cal-option-sub">Muat kembali jadwal dari file backup JSON.</div>
+        </div>
+      </button>
+      <input type="file" id="restore-file-input" accept=".json,application/json" style="display:none;" />
+
+      <button class="cal-option-btn" id="tool-reset-default">
+        <div class="cal-option-icon" style="background:#FEF3C7; color:#B45309;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </div>
+        <div>
+          <div class="cal-option-title">Kembalikan ke Jadwal Default</div>
+          <div class="cal-option-sub">Mengisi ulang 7 jadwal olahraga bawaan Senin–Minggu.</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Snackbar -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DAYS_OF_WEEK = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const DB_NAME = 'WeeklySportsPlannerDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'activities';
+      const LS_FALLBACK_KEY = 'weekly_sports_planner_backup_v1';
+      const LS_DONE_TODAY_KEY = 'weekly_sports_planner_done_v1';
+
+      let activities = [];
+      let completedMap = {};
+      let selectedDayFilter = 'Semua';
+      let pendingDeleteId = null;
+      let activeCalendarActivityId = null;
+      let deferredInstallPrompt = null;
+      let toastTimer = null;
+
+      // ---------- Register Offline Service Worker ----------
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const installBtn = document.getElementById('btn-native-pwa-install');
+        if (installBtn) installBtn.style.display = 'inline-flex';
+      });
+
+      // ---------- Utility & Date Helpers ----------
+      function generateUUID() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return 'wsp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function getCurrentMonday() {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const day = today.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        today.setDate(today.getDate() + diffToMonday);
+        return today;
+      }
+
+      function getDateForDayName(dayName) {
+        const monday = getCurrentMonday();
+        const idx = DAYS_OF_WEEK.indexOf(dayName);
+        const result = new Date(monday);
+        result.setDate(monday.getDate() + (idx >= 0 ? idx : 0));
+        return result;
+      }
+
+      function formatShortDate(date) {
+        return date.getDate() + ' ' + MONTH_SHORT[date.getMonth()];
+      }
+
+      function getTodayDateKey() {
+        const now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      }
+
+      function getTodayDayName() {
+        const day = new Date().getDay();
+        const idx = day === 0 ? 6 : day - 1;
+        return DAYS_OF_WEEK[idx];
+      }
+
+      function timeToMinutes(timeStr) {
+        const parts = timeStr.split(':');
+        return Number(parts[0]) * 60 + Number(parts[1]);
+      }
+
+      function showToast(message, isError) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.className = 'toast show' + (isError ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // ---------- Default Activities ----------
+      function createDefaultActivities() {
+        return [
+          {
+            id: generateUUID(),
+            day: 'Senin',
+            title: 'Recovery / Latihan Strength Kaki',
+            startTime: '16:30',
+            endTime: '17:30',
+            isOptional: false,
+            calendarEventId: null,
+            calendarSequence: 0
+          },
+          {
+            id: generateUUID(),
+            day: 'Selasa',
+            title: 'Lari 5 KM',
+            startTime: '16:30',
+            endTime: '17:30',
+            isOptional: false,
+            calendarEventId: null,
+            calendarSequence: 0
+          },
+          {
+            id: generateUUID(),
+            day: 'Rabu',
+            title: 'Latihan Sepak Bola Mandiri',
+            startTime: '16:00',
+            endTime: '17:30',
+            isOptional: false,
+            calendarEventId: null,
+            calendarSequence: 0
+          },
+          {
+            id: generateUUID(),
+            day: 'Kamis',
+            title: 'Recovery',
+            startTime: '17:00',
+            endTime: '17:45',
+            isOptional: false,
+            calendarEventId: null,
+            calendarSequence: 0
+          },
+          {
+            id: generateUUID(),
+            day: 'Jumat',
+            title: 'Game Sepak Bola',
+            startTime: '16:00',
+            endTime: '18:00',
+            isOptional: false,
+            calendarEventId: null,
+            calendarSequence: 0
+          },
+          {
+            id: generateUUID(),
+            day: 'Sabtu',
+            title: 'Game Sepak Bola',
+            startTime: '16:00',
+            endTime: '18:00',
+            isOptional: true,
+            calendarEventId: null,
+            calendarSequence: 0
+          },
+          {
+            id: generateUUID(),
+            day: 'Minggu',
+            title: 'Event Lari / Game Bola / Liburan',
+            startTime: '07:00',
+            endTime: '09:00',
+            isOptional: true,
+            calendarEventId: null,
+            calendarSequence: 0
+          }
+        ];
+      }
+
+      // ---------- Storage (IndexedDB + LocalStorage Fallback) ----------
+      function loadCompletedMap() {
+        try {
+          const raw = window.localStorage.getItem(LS_DONE_TODAY_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          const todayKey = getTodayDateKey();
+          return parsed && parsed.date === todayKey ? (parsed.items || {}) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveCompletedMap() {
+        try {
+          window.localStorage.setItem(
+            LS_DONE_TODAY_KEY,
+            JSON.stringify({ date: getTodayDateKey(), items: completedMap })
+          );
+        } catch (_) {}
+      }
+
+      function safeGetLocalStorage() {
+        try {
+          const raw = window.localStorage.getItem(LS_FALLBACK_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function safeSetLocalStorage(list) {
+        try {
+          window.localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          try {
+            if (typeof window.indexedDB === 'undefined' || window.indexedDB === null) {
+              return reject(new Error('IndexedDB tidak tersedia'));
+            }
+            const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+            request.onupgradeneeded = (event) => {
+              const db = event.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              }
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error('IndexedDB error'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function loadActivities() {
+        completedMap = loadCompletedMap();
+        try {
+          const db = await openDatabase();
+          const items = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+
+          if (items.length === 0) {
+            const lsItems = safeGetLocalStorage();
+            activities = (lsItems && lsItems.length > 0) ? lsItems : createDefaultActivities();
+            await saveActivities(activities);
+          } else {
+            activities = items;
+          }
+        } catch (_) {
+          const lsItems = safeGetLocalStorage();
+          if (lsItems && lsItems.length > 0) {
+            activities = lsItems;
+          } else {
+            activities = createDefaultActivities();
+            safeSetLocalStorage(activities);
+          }
+        }
+      }
+
+      async function saveActivities(list) {
+        safeSetLocalStorage(list);
+        try {
+          const db = await openDatabase();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.clear();
+            list.forEach((item) => store.put(item));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      // ---------- Calendar Integration (.ics RFC 5545 + Google Calendar) ----------
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatIcsLocalDateTime(dateObj, timeStr) {
+        const parts = timeStr.split(':');
+        return (
+          String(dateObj.getFullYear()) +
+          pad2(dateObj.getMonth() + 1) +
+          pad2(dateObj.getDate()) +
+          'T' +
+          pad2(Number(parts[0])) +
+          pad2(Number(parts[1])) +
+          '00'
+        );
+      }
+
+      function formatIcsUtcStamp() {
+        const now = new Date();
+        return (
+          String(now.getUTCFullYear()) +
+          pad2(now.getUTCMonth() + 1) +
+          pad2(now.getUTCDate()) +
+          'T' +
+          pad2(now.getUTCHours()) +
+          pad2(now.getUTCMinutes()) +
+          pad2(now.getUTCSeconds()) +
+          'Z'
+        );
+      }
+
+      function escapeIcsText(text) {
+        return String(text)
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\r?\n/g, '\\n');
+      }
+
+      function buildIcsContent(items, method) {
+        const calMethod = method || 'REQUEST';
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Weekly Sports Planner//ID',
+          'CALSCALE:GREGORIAN',
+          'METHOD:' + calMethod
+        ];
+
+        items.forEach((act) => {
+          const targetDate = getDateForDayName(act.day);
+          const dtStart = formatIcsLocalDateTime(targetDate, act.startTime);
+          const dtEnd = formatIcsLocalDateTime(targetDate, act.endTime);
+          const uid = act.id + '@weekly-sports-planner.local';
+          const seq = act.calendarSequence || 0;
+          const status = calMethod === 'CANCEL' ? 'CANCELLED' : 'CONFIRMED';
+          const jenis = act.isOptional ? 'Aktivitas Opsional' : 'Jadwal Utama';
+
+          lines.push(
+            'BEGIN:VEVENT',
+            'UID:' + uid,
+            'DTSTAMP:' + formatIcsUtcStamp(),
+            'DTSTART:' + dtStart,
+            'DTEND:' + dtEnd,
+            'SEQUENCE:' + seq,
+            'STATUS:' + status,
+            'SUMMARY:' + escapeIcsText(act.title),
+            'DESCRIPTION:' + escapeIcsText('Weekly Sports Planner • Hari: ' + act.day + ' (' + jenis + ')'),
+            'END:VEVENT'
+          );
+        });
+
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      function triggerFileDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function syncSingleActivityToIcs(activity, isCancel) {
+        const idx = activities.findIndex((a) => a.id === activity.id);
+        if (idx === -1 && !isCancel) return;
+
+        const nextSeq = (activity.calendarSequence || 0) + 1;
+        const updatedAct = Object.assign({}, activity, {
+          calendarEventId: isCancel ? null : (activity.id + '@weekly-sports-planner.local'),
+          calendarSequence: nextSeq
+        });
+
+        if (!isCancel && idx !== -1) {
+          activities[idx] = updatedAct;
+          await saveActivities(activities);
+          renderAll();
+        }
+
+        const icsText = buildIcsContent([updatedAct], isCancel ? 'CANCEL' : 'REQUEST');
+        const safeName = activity.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jadwal';
+        const prefix = isCancel ? 'batal-' : '';
+        triggerFileDownload(icsText, prefix + safeName + '.ics', 'text/calendar;charset=utf-8');
+      }
+
+      function openGoogleCalendarUrl(activity) {
+        const targetDate = getDateForDayName(activity.day);
+        const startStr = formatIcsLocalDateTime(targetDate, activity.startTime);
+        const endStr = formatIcsLocalDateTime(targetDate, activity.endTime);
+        const jenis = activity.isOptional ? 'Aktivitas Opsional' : 'Jadwal Utama';
+        const details = 'Weekly Sports Planner • Hari: ' + activity.day + ' (' + jenis + ')';
+
+        const url =
+          'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+          '&text=' + encodeURIComponent(activity.title) +
+          '&dates=' + startStr + '/' + endStr +
+          '&details=' + encodeURIComponent(details);
+
+        window.open(url, '_blank', 'noopener');
+      }
+
+      // ---------- UI Rendering ----------
+      function renderHeaderInfo() {
+        const monday = getCurrentMonday();
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        document.getElementById('week-range-label').textContent =
+          'Minggu Ini: ' + formatShortDate(monday) + ' – ' + formatShortDate(sunday) + ' ' + sunday.getFullYear();
+
+        document.getElementById('stat-total').textContent = activities.length;
+        document.getElementById('stat-mandatory').textContent = activities.filter((a) => !a.isOptional).length;
+        document.getElementById('stat-synced').textContent = activities.filter((a) => Boolean(a.calendarEventId)).length;
+      }
+
+      function renderTodayWidget() {
+        const todayName = getTodayDayName();
+        const todayDate = getDateForDayName(todayName);
+        document.getElementById('widget-today-label').textContent =
+          'Jadwal Hari Ini • ' + todayName + ', ' + formatShortDate(todayDate);
+
+        const todayItems = activities
+          .filter((a) => a.day === todayName)
+          .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+        const listEl = document.getElementById('widget-today-items');
+        if (todayItems.length === 0) {
+          listEl.innerHTML =
+            '<div style="font-size:12.5px; color:#64748B; padding:4px 2px;">Tidak ada jadwal olahraga hari ini. Ketuk <strong>+ Tambah Jadwal</strong> untuk menambahkan.</div>';
+          return;
+        }
+
+        listEl.innerHTML = todayItems
+          .map((act) => {
+            const isDone = Boolean(completedMap[act.id]);
+            return (
+              '<div class="widget-item-row">' +
+                '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+                  '<button class="widget-check-btn ' + (isDone ? 'done' : '') + '" data-toggle-done="' + act.id + '" title="Tandai Selesai">' +
+                    (isDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : '') +
+                  '</button>' +
+                  '<div style="min-width:0;">' +
+                    '<div class="widget-item-title ' + (isDone ? 'done' : '') + '">' + escapeHtml(act.title) + '</div>' +
+                    '<div class="widget-item-time">' + act.startTime + ' - ' + act.endTime + (act.isOptional ? ' • Opsional' : '') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<button class="btn-add-day" data-cal-id="' + act.id + '">Kalender</button>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        listEl.querySelectorAll('[data-toggle-done]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-done');
+            completedMap[id] = !completedMap[id];
+            saveCompletedMap();
+            renderTodayWidget();
+          });
+        });
+
+        listEl.querySelectorAll('[data-cal-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = activities.find((a) => a.id === btn.getAttribute('data-cal-id'));
+            if (act) openCalendarModal(act);
+          });
+        });
+      }
+
+      function renderFilterBar() {
+        const bar = document.getElementById('day-filter-bar');
+        const options = ['Semua'].concat(DAYS_OF_WEEK);
+        bar.innerHTML = options
+          .map((day) => {
+            const active = selectedDayFilter === day ? 'active' : '';
+            return '<button class="filter-chip ' + active + '" data-filter-day="' + day + '">' + day + '</button>';
+          })
+          .join('');
+
+        bar.querySelectorAll('[data-filter-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDayFilter = btn.getAttribute('data-filter-day');
+            renderFilterBar();
+            renderScheduleList();
+          });
+        });
+      }
+
+      function renderScheduleList() {
+        const container = document.getElementById('schedule-list');
+        const todayName = getTodayDayName();
+        const visibleDays =
+          selectedDayFilter === 'Semua' ? DAYS_OF_WEEK : [selectedDayFilter];
+
+        container.innerHTML = visibleDays
+          .map((dayName) => {
+            const dayDate = getDateForDayName(dayName);
+            const isToday = dayName === todayName;
+            const dayItems = activities
+              .filter((a) => a.day === dayName)
+              .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+            const cardsHtml =
+              dayItems.length === 0
+                ? '<div class="empty-day-card">Belum ada aktivitas terjadwal pada hari ' + dayName + '.</div>'
+                : dayItems
+                    .map((act) => {
+                      const isSynced = Boolean(act.calendarEventId);
+                      const optClass = act.isOptional ? 'optional' : '';
+                      const iconSvg = act.isOptional
+                        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
+                        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>';
+
+                      const syncIconHtml = isSynced
+                        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Tersinkron di Kalender HP'
+                        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Belum di Kalender HP';
+
+                      return (
+                        '<article class="activity-card ' + optClass + '">' +
+                          '<div class="activity-top">' +
+                            '<div class="activity-icon">' + iconSvg + '</div>' +
+                            '<div class="activity-info">' +
+                              '<div class="activity-title">' + escapeHtml(act.title) + '</div>' +
+                              '<div class="activity-meta">' +
+                                '<span class="time-chip">' +
+                                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ' +
+                                  act.startTime + ' - ' + act.endTime +
+                                '</span>' +
+                                (act.isOptional ? '<span class="optional-badge">Opsional</span>' : '') +
+                              '</div>' +
+                            '</div>' +
+                            '<div class="card-actions">' +
+                              '<button class="action-icon-btn" data-edit-id="' + act.id + '" title="Edit Jadwal">' +
+                                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+                              '</button>' +
+                              '<button class="action-icon-btn delete" data-delete-id="' + act.id + '" title="Hapus Jadwal">' +
+                                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+                              '</button>' +
+                            '</div>' +
+                          '</div>' +
+                          '<div class="card-divider"></div>' +
+                          '<div class="calendar-row">' +
+                            '<span class="sync-status ' + (isSynced ? 'synced' : '') + '">' + syncIconHtml + '</span>' +
+                            '<button class="btn-cal-sync ' + (isSynced ? 'synced' : '') + '" data-cal-id="' + act.id + '">' +
+                              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ' +
+                              (isSynced ? 'Perbarui Kalender' : 'Simpan ke Kalender HP') +
+                            '</button>' +
+                          '</div>' +
+                        '</article>'
+                      );
+                    })
+                    .join('');
+
+            return (
+              '<section class="day-section">' +
+                '<div class="day-header">' +
+                  '<div class="day-header-left">' +
+                    '<span class="day-badge ' + (isToday ? 'today' : '') + '">' + dayName + ' • ' + formatShortDate(dayDate) + '</span>' +
+                    (isToday ? '<span class="today-tag">Hari Ini</span>' : '') +
+                  '</div>' +
+                  '<button class="btn-add-day" data-add-day="' + dayName + '">+ Tambah</button>' +
+                '</div>' +
+                cardsHtml +
+              '</section>'
+            );
+          })
+          .join('');
+
+        container.querySelectorAll('[data-add-day]').forEach((btn) => {
+          btn.addEventListener('click', () => openFormModal(null, btn.getAttribute('data-add-day')));
+        });
+
+        container.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = activities.find((a) => a.id === btn.getAttribute('data-edit-id'));
+            if (act) openFormModal(act);
+          });
+        });
+
+        container.querySelectorAll('[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = activities.find((a) => a.id === btn.getAttribute('data-delete-id'));
+            if (act) openDeleteModal(act);
+          });
+        });
+
+        container.querySelectorAll('[data-cal-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = activities.find((a) => a.id === btn.getAttribute('data-cal-id'));
+            if (act) openCalendarModal(act);
+          });
+        });
+      }
+
+      function renderAll() {
+        renderHeaderInfo();
+        renderTodayWidget();
+        renderFilterBar();
+        renderScheduleList();
+      }
+
+      // ---------- Form Modal Logic ----------
+      function openFormModal(activity, defaultDay) {
+        const modal = document.getElementById('modal-form');
+        document.getElementById('err-title').classList.remove('visible');
+        document.getElementById('err-time').classList.remove('visible');
+
+        if (activity) {
+          document.getElementById('form-modal-title').textContent = 'Edit Aktivitas';
+          document.getElementById('btn-submit-form').textContent = 'Simpan Perubahan';
+          document.getElementById('field-id').value = activity.id;
+          document.getElementById('field-day').value = activity.day;
+          document.getElementById('field-title').value = activity.title;
+          document.getElementById('field-start').value = activity.startTime;
+          document.getElementById('field-end').value = activity.endTime;
+          document.getElementById('field-optional').checked = Boolean(activity.isOptional);
+        } else {
+          document.getElementById('form-modal-title').textContent = 'Tambah Aktivitas';
+          document.getElementById('btn-submit-form').textContent = 'Tambah Jadwal';
+          document.getElementById('field-id').value = '';
+          document.getElementById('field-day').value =
+            selectedDayFilter !== 'Semua' ? selectedDayFilter : (defaultDay || getTodayDayName());
+          document.getElementById('field-title').value = '';
+          document.getElementById('field-start').value = '16:00';
+          document.getElementById('field-end').value = '17:30';
+          document.getElementById('field-optional').checked = false;
+        }
+
+        modal.classList.add('open');
+      }
+
+      function closeFormModal() {
+        document.getElementById('modal-form').classList.remove('open');
+      }
+
+      document.getElementById('activity-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById('field-id').value.trim();
+        const day = document.getElementById('field-day').value;
+        const title = document.getElementById('field-title').value.trim();
+        const startTime = document.getElementById('field-start').value;
+        const endTime = document.getElementById('field-end').value;
+        const isOptional = document.getElementById('field-optional').checked;
+
+        let valid = true;
+        if (!title) {
+          document.getElementById('err-title').classList.add('visible');
+          valid = false;
+        } else {
+          document.getElementById('err-title').classList.remove('visible');
+        }
+
+        if (!startTime || !endTime || timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+          document.getElementById('err-time').classList.add('visible');
+          valid = false;
+        } else {
+          document.getElementById('err-time').classList.remove('visible');
+        }
+
+        if (!valid) return;
+
+        if (id) {
+          const idx = activities.findIndex((a) => a.id === id);
+          if (idx !== -1) {
+            const updated = Object.assign({}, activities[idx], {
+              day: day,
+              title: title,
+              startTime: startTime,
+              endTime: endTime,
+              isOptional: isOptional
+            });
+            activities[idx] = updated;
+            await saveActivities(activities);
+            closeFormModal();
+            renderAll();
+
+            if (updated.calendarEventId) {
+              await syncSingleActivityToIcs(updated, false);
+              showToast('"' + updated.title + '" diperbarui & file pembaruan kalender diunduh.');
+            } else {
+              showToast('Jadwal "' + updated.title + '" berhasil diperbarui.');
+            }
+          }
+        } else {
+          const newAct = {
+            id: generateUUID(),
+            day: day,
+            title: title,
+            startTime: startTime,
+            endTime: endTime,
+            isOptional: isOptional,
+            calendarEventId: null,
+            calendarSequence: 0
+          };
+          activities.push(newAct);
+          await saveActivities(activities);
+          closeFormModal();
+          renderAll();
+          showToast('Aktivitas "' + newAct.title + '" berhasil ditambahkan.');
+        }
+      });
+
+      // ---------- Delete Modal Logic ----------
+      function openDeleteModal(activity) {
+        pendingDeleteId = activity.id;
+        const text = activity.calendarEventId
+          ? 'Hapus "' + activity.title + '" dari aplikasi? File pembatalan kalender (.ics) juga akan otomatis dibuat agar event di kalender HP ikut terhapus.'
+          : 'Apakah Anda yakin ingin menghapus "' + activity.title + '"?';
+        document.getElementById('delete-confirm-text').textContent = text;
+        document.getElementById('modal-delete').classList.add('open');
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        document.getElementById('modal-delete').classList.remove('open');
+      }
+
+      document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+        if (!pendingDeleteId) return;
+        const target = activities.find((a) => a.id === pendingDeleteId);
+        if (target) {
+          if (target.calendarEventId) {
+            await syncSingleActivityToIcs(target, true);
+          }
+          activities = activities.filter((a) => a.id !== pendingDeleteId);
+          await saveActivities(activities);
+          renderAll();
+          showToast(
+            target.calendarEventId
+              ? '"' + target.title + '" dihapus & file pembatalan kalender diunduh.'
+              : 'Aktivitas "' + target.title + '" dihapus.'
+          );
+        }
+        closeDeleteModal();
+      });
+
+      // ---------- Calendar Modal Logic ----------
+      function openCalendarModal(activity) {
+        activeCalendarActivityId = activity.id;
+        const isSynced = Boolean(activity.calendarEventId);
+        document.getElementById('cal-modal-title').textContent = isSynced
+          ? 'Perbarui Jadwal di Kalender HP'
+          : 'Simpan ke Kalender HP';
+        document.getElementById('cal-modal-desc').textContent =
+          activity.title + ' • ' + activity.day + ' (' + activity.startTime + ' - ' + activity.endTime + ')';
+        document.getElementById('opt-ics-title').textContent = isSynced
+          ? 'Unduh Pembaruan Event (.ics) — Offline'
+          : 'Simpan ke Kalender Bawaan HP (.ics) — Offline';
+
+        document.getElementById('opt-reset-sync').style.display = isSynced ? 'flex' : 'none';
+        document.getElementById('modal-calendar').classList.add('open');
+      }
+
+      function closeCalendarModal() {
+        activeCalendarActivityId = null;
+        document.getElementById('modal-calendar').classList.remove('open');
+      }
+
+      document.getElementById('opt-ics-download').addEventListener('click', async () => {
+        const act = activities.find((a) => a.id === activeCalendarActivityId);
+        if (!act) return;
+        await syncSingleActivityToIcs(act, false);
+        closeCalendarModal();
+        showToast('File kalender (.ics) diunduh. Ketuk notifikasi unduhan untuk menyimpan ke Kalender HP.');
+      });
+
+      document.getElementById('opt-gcal-link').addEventListener('click', async () => {
+        const act = activities.find((a) => a.id === activeCalendarActivityId);
+        if (!act) return;
+        const idx = activities.findIndex((a) => a.id === act.id);
+        if (idx !== -1 && !activities[idx].calendarEventId) {
+          activities[idx].calendarEventId = act.id + '@weekly-sports-planner.local';
+          await saveActivities(activities);
+          renderAll();
+        }
+        openGoogleCalendarUrl(act);
+        closeCalendarModal();
+      });
+
+      document.getElementById('opt-reset-sync').addEventListener('click', async () => {
+        const idx = activities.findIndex((a) => a.id === activeCalendarActivityId);
+        if (idx !== -1) {
+          activities[idx].calendarEventId = null;
+          activities[idx].calendarSequence = 0;
+          await saveActivities(activities);
+          renderAll();
+          showToast('Status sinkronisasi kalender berhasil direset.');
+        }
+        closeCalendarModal();
+      });
+
+      // ---------- Bulk Export & Tools ----------
+      async function exportAllWeekIcs() {
+        if (activities.length === 0) {
+          showToast('Belum ada jadwal untuk diekspor.', true);
+          return;
+        }
+        activities = activities.map((act) => Object.assign({}, act, {
+          calendarEventId: act.id + '@weekly-sports-planner.local',
+          calendarSequence: (act.calendarSequence || 0) + 1
+        }));
+        await saveActivities(activities);
+        renderAll();
+
+        const icsAll = buildIcsContent(activities, 'REQUEST');
+        triggerFileDownload(icsAll, 'weekly-sports-planner-mingguan.ics', 'text/calendar;charset=utf-8');
+        showToast('Seluruh jadwal minggu ini diekspor ke file kalender (.ics).');
+      }
+
+      document.getElementById('btn-export-week').addEventListener('click', exportAllWeekIcs);
+
+      // ---------- Home Screen & Widget Modal ----------
+      function openHomeScreenModal() {
+        document.getElementById('modal-homescreen').classList.add('open');
+      }
+
+      document.getElementById('btn-install-shortcut').addEventListener('click', openHomeScreenModal);
+      document.getElementById('btn-widget-homescreen').addEventListener('click', openHomeScreenModal);
+      document.getElementById('btn-close-homescreen').addEventListener('click', () => {
+        document.getElementById('modal-homescreen').classList.remove('open');
+      });
+
+      document.getElementById('btn-native-pwa-install').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('btn-native-pwa-install').style.display = 'none';
+        document.getElementById('modal-homescreen').classList.remove('open');
+      });
+
+      // ---------- Tools Modal ----------
+      document.getElementById('btn-menu-tools').addEventListener('click', () => {
+        document.getElementById('modal-tools').classList.add('open');
+      });
+
+      document.getElementById('btn-close-tools').addEventListener('click', () => {
+        document.getElementById('modal-tools').classList.remove('open');
+      });
+
+      document.getElementById('tool-backup-json').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(activities, null, 2);
+        triggerFileDownload(jsonStr, 'backup-weekly-sports-planner.json', 'application/json');
+        document.getElementById('modal-tools').classList.remove('open');
+        showToast('File backup JSON berhasil diunduh.');
+      });
+
+      document.getElementById('tool-restore-json').addEventListener('click', () => {
+        document.getElementById('restore-file-input').click();
+      });
+
+      document.getElementById('restore-file-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!Array.isArray(parsed)) throw new Error('Format tidak valid');
+          activities = parsed;
+          await saveActivities(activities);
+          renderAll();
+          document.getElementById('modal-tools').classList.remove('open');
+          showToast('Jadwal berhasil dipulihkan dari file backup.');
+        } catch (_) {
+          showToast('File backup tidak valid atau rusak.', true);
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('tool-reset-default').addEventListener('click', async () => {
+        activities = createDefaultActivities();
+        await saveActivities(activities);
+        renderAll();
+        document.getElementById('modal-tools').classList.remove('open');
+        showToast('Jadwal dikembalikan ke data default.');
+      });
+
+      // ---------- Global Modal & Button Wiring ----------
+      document.getElementById('fab-add').addEventListener('click', () => openFormModal());
+      document.getElementById('btn-close-form').addEventListener('click', closeFormModal);
+      document.getElementById('btn-cancel-form').addEventListener('click', closeFormModal);
+      document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
+      document.getElementById('btn-close-cal').addEventListener('click', closeCalendarModal);
+
+      ['modal-form', 'modal-delete', 'modal-calendar', 'modal-homescreen', 'modal-tools'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) el.classList.remove('open');
+        });
+      });
+
+      // ---------- Handle Home Screen Shortcut Query Params ----------
+      function handleShortcutParams() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const view = params.get('view');
+          const action = params.get('action');
+
+          if (view === 'today') {
+            selectedDayFilter = getTodayDayName();
+            renderAll();
+          }
+          if (action === 'add') {
+            openFormModal(null, getTodayDayName());
+          } else if (action === 'export') {
+            exportAllWeekIcs();
+          }
+        } catch (_) {}
+      }
+
+      // ---------- Init ----------
+      async function initApp() {
+        await loadActivities();
+        renderAll();
+        handleShortcutParams();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
